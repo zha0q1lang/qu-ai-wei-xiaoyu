@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""去AI味 2.0（小鱼人味）· 中文成稿分文体体检（原创实现，仅用 Python 标准库）。
+"""去AI味 2.1（小鱼人味）· 中文成稿分文体体检（原创实现，仅用 Python 标准库）。
 
 做三件事：
 1. 先分文类（叙事 / 学术 / 议论汇报 / 通用），显式打印用了哪套尺子和保护项；
@@ -30,7 +30,7 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 TOOL_NAME = "qu-ai-wei-xiaoyu.scan"
-TOOL_VERSION = "2.0.0"
+TOOL_VERSION = "2.1.0"
 SUPPORTED_EXTS = {".md", ".markdown", ".txt"}
 SKIP_DIRS = {".git", ".hg", ".svn", "node_modules", "__pycache__", ".venv", "venv", "dist", "build"}
 GENRES = ("narrative", "academic", "opinion", "general")
@@ -1262,7 +1262,7 @@ def render_markdown(doc: dict[str, Any]) -> str:
         oos = doc.get("out_of_scope", {})
         lang = doc.get("language", {})
         lines = [
-            "# 去AI味 2.0 · 体检单（语言闸门）",
+            "# 去AI味 2.1 · 体检单（语言闸门）",
             "",
             f"- 稿件：`{doc['name']}`",
             f"- **未体检：{oos.get('label', '非简体中文正文')}**",
@@ -1280,7 +1280,7 @@ def render_markdown(doc: dict[str, Any]) -> str:
     fp = doc["fingerprints"]
     route = doc.get("route", {"genre": "general", "label": "通用", "source": "legacy", "confidence": "未知", "evidence": [], "protections": GENRE_PROTECTIONS["general"]})
     lines: list[str] = []
-    lines.append("# 去AI味 2.0 · 体检单（分文体）")
+    lines.append("# 去AI味 2.1 · 体检单（分文体）")
     lines.append("")
     lines.append(f"- 稿件：`{doc['name']}`")
     lines.append(f"- **文类路由：{route['label']}**（{route['confidence']}；来源：{'自动识别' if route['source'] == 'auto' else '手动指定'}）")
@@ -1368,7 +1368,7 @@ def collect_targets(target: Path) -> list[Path]:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="去AI味 2.0 · 中文成稿分文体体检（附带非中文语言闸门）")
+    parser = argparse.ArgumentParser(description="去AI味 2.1 · 中文成稿分文体体检（附带非中文语言闸门）")
     parser.add_argument("target", help="一篇 .md/.txt 稿件，或包含稿件的目录")
     parser.add_argument("--format", choices=("md", "json"), default="md", help="输出格式，默认 md")
     parser.add_argument("--out", help="把结果写到指定文件（UTF-8）")

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""去AI味 2.0 交付闸门自测：只依赖标准库。"""
+"""去AI味 2.1 交付闸门自测：只依赖标准库。"""
 from __future__ import annotations
 
 import sys

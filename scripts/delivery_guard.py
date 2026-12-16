@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""去AI味 2.0（小鱼人味）· 交付前“零 Markdown 残留”守门员（纯 Python 标准库）。
+"""去AI味 2.1（小鱼人味）· 交付前“零 Markdown 残留”守门员（纯 Python 标准库）。
 
 为什么要有它：
     给作者看的成品如果存成 .md 再被当纯文本打开，**重点**、# 标题、`代码`、[链接](url)
@@ -30,7 +30,7 @@ if hasattr(sys.stdout, "reconfigure"):
     except Exception:
         pass
 
-GUARD_VERSION = "2.0.0"
+GUARD_VERSION = "2.1.0"
 TEXT_EXTS = {".txt", ".text"}
 MARKDOWN_EXTS = {".md", ".markdown"}
 DOCX_EXTS = {".docx"}
@@ -245,7 +245,7 @@ def render_report(results: list[dict[str, Any]]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="去AI味 2.0 · 交付前零 Markdown 残留检查/清洗")
+    parser = argparse.ArgumentParser(description="去AI味 2.1 · 交付前零 Markdown 残留检查/清洗")
     parser.add_argument("target", nargs="+", help="要检查的成品文件（.docx / .txt；.md 会被拦截提醒只是工作稿）")
     parser.add_argument("--fix-out", metavar="OUT.txt", help="仅对单个 .md/.markdown/.txt 工作稿：清洗为纯文本并写到新文件")
     parser.add_argument("--json", action="store_true", help="输出 JSON 给程序读")

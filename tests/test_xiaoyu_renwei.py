@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""去AI味 2.0 自测：只依赖标准库。在技能根目录跑 python -m unittest discover -s tests -v"""
+"""去AI味 2.1 自测：只依赖标准库。在技能根目录跑 python -m unittest discover -s tests -v"""
 from __future__ import annotations
 
 import json
@@ -439,11 +439,11 @@ class CliTests(unittest.TestCase):
             self.assertEqual(scan.main([str(ROOT / "examples" / "demo-after.md"), "--profile", "opinion", "--format", "json", "--out", str(after)]), 0)
             payload = json.loads(before.read_text(encoding="utf-8"))
             self.assertEqual(payload["tool"], "qu-ai-wei-xiaoyu.scan")
-            self.assertEqual(payload["version"], "2.0.0")
+            self.assertEqual(payload["version"], "2.1.0")
             self.assertEqual(payload["documents"][0]["route"]["genre"], "opinion")
             self.assertEqual(compare.main([str(before), str(after), "--out", str(out)]), 0)
             text = out.read_text(encoding="utf-8")
-            self.assertIn("去AI味 2.0 · 复查单", text)
+            self.assertIn("去AI味 2.1 · 复查单", text)
             self.assertIn("改动损益表", text)
 
 

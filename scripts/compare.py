@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""去AI味 2.0（小鱼人味）· 改动损益表与表面信号复查（原创实现，仅用 Python 标准库）。
+"""去AI味 2.1（小鱼人味）· 改动损益表与表面信号复查（原创实现，仅用 Python 标准库）。
 
 读取 scan.py 生成的改前 / 改后 JSON：
 - 先看“改动损益表”：数字、引语/对白、网址、引文、英文术语、hedge、强断言词、口吻语气词有没有丢失或被洗平；
@@ -25,7 +25,7 @@ if hasattr(sys.stdout, "reconfigure"):
         pass
 
 TOOL_NAME = "qu-ai-wei-xiaoyu.compare"
-TOOL_VERSION = "2.0.0"
+TOOL_VERSION = "2.1.0"
 TIER_RANK = {"gray": 0, "yellow": 1, "red": 2}
 TIER_LABEL = {"red": "红签", "yellow": "待复核", "gray": "灰签"}
 
@@ -220,7 +220,7 @@ def _delta_text(d: dict[str, Any]) -> str:
 def render_markdown(rep: dict[str, Any]) -> str:
     if rep.get("out_of_scope"):
         lines = [
-            "# 去AI味 2.0 · 复查单（语言闸门）",
+            "# 去AI味 2.1 · 复查单（语言闸门）",
             "",
             "- **未复查：改前或改后稿件不在本技能范围内（不是简体中文正文）。**",
             "- 本技能不对非中文文稿套用中文阈值，也不生成改动损益表；请改用对应语言的编辑流程。",
@@ -231,7 +231,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
     bs, as_ = b["stats"], a["stats"]
     bal = rep.get("balance", {"critical_losses": [], "claim_risks": [], "voice_risks": [], "flattening_risk": False})
     lines: list[str] = []
-    lines.append("# 去AI味 2.0 · 复查单（改动损益表）")
+    lines.append("# 去AI味 2.1 · 复查单（改动损益表）")
     lines.append("")
     br = b.get("route") or {}
     ar = a.get("route") or {}
@@ -314,7 +314,7 @@ def render_markdown(rep: dict[str, Any]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="去AI味 2.0 · 改动损益表与表面复查")
+    parser = argparse.ArgumentParser(description="去AI味 2.1 · 改动损益表与表面复查")
     parser.add_argument("before", help="改前体检 JSON")
     parser.add_argument("after", help="改后体检 JSON")
     parser.add_argument("--format", choices=("md", "json"), default="md")
