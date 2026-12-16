@@ -303,6 +303,50 @@ class SurfaceScoringTests(unittest.TestCase):
         self.assertEqual(by["signpost_filler"]["tier"], "yellow")
 
 
+class SloganCopyTests(unittest.TestCase):
+    """简介、About、宣传短文案也要体检；这一组就是旧简介翻车后补的教训。"""
+
+    def test_old_github_about_is_flagged_as_slogan_cadence(self):
+        doc = _doc("先看文体，再动笔；有料才改，没料先补。一个原创的简体中文成稿去 AI 味技能。", profile="opinion")
+        by = _by_id(doc)
+        self.assertTrue(by["slogan_cadence"]["flagged"])
+        self.assertEqual(by["slogan_cadence"]["tier"], "yellow")
+        self.assertEqual(by["slogan_cadence"]["value"], 1)
+        self.assertIn("先看文体", by["slogan_cadence"]["examples"][0]["text"])
+
+    def test_old_readme_bold_tagline_is_flagged(self):
+        doc = _doc("# 去AI味\n\n**先看文体，再动笔；有料才改，没料先补。**\n\n一个原创的简体中文成稿体检与改写技能。", profile="opinion")
+        by = _by_id(doc)
+        self.assertTrue(by["slogan_cadence"]["flagged"])
+        self.assertEqual(by["slogan_cadence"]["tier"], "yellow")
+
+    def test_new_plain_intro_not_flagged(self):
+        for text in (
+            "把空话挑出来。真有料，咱们再动手。",
+            "去AI味：把稿子里的空话挑出来。论文、小说、汇报分开看，没真东西就不硬改。",
+        ):
+            with self.subTest(text=text):
+                doc = _doc(text, profile="opinion")
+                self.assertFalse(_by_id(doc)["slogan_cadence"]["flagged"])
+
+    def test_single_ordinary_pair_not_overflagged(self):
+        text = (
+            "先把问题说清楚，再谈怎么解决。遇到实在拿不准的情况，可以先问同事，也可以翻一下记录。"
+            "这段话只是在交代正常步骤，并没有拿节奏撑场面。"
+        )
+        doc = _doc(text, profile="opinion")
+        self.assertFalse(_by_id(doc)["slogan_cadence"]["flagged"])
+
+    def test_narrative_and_academic_are_not_yellow_for_slogan(self):
+        text = "先看文体，再动笔；有料才改，没料先补。"
+        ndoc = _doc(text, profile="narrative")
+        self.assertFalse(_by_id(ndoc)["slogan_cadence"]["flagged"])
+        adoc = _doc("# 摘要\n\n" + text, profile="academic")
+        c = _by_id(adoc)["slogan_cadence"]
+        self.assertTrue(c["flagged"])
+        self.assertEqual(c["tier"], "gray")
+
+
 class FingerprintAndCompareTests(unittest.TestCase):
     def test_fingerprints_cover_anchors_and_cues(self):
         raw = "2026 年，采用 GPT-4o 的研究[1]称：可能相关，并非必然。有人评价：“终于能休息了。”详见 https://example.com/a 。啊，走吧。"

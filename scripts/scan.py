@@ -650,6 +650,17 @@ ANTITHESIS_PATTERNS = [
     re.compile(r"不只是[^。！？!?\n]{1,18}?[，,]\s*(?:更|更是|还是|而是)"),
 ]
 
+# 口号式对仗：成对出现、只顾顺口的口号节奏。尤其容易出现在简介、About、宣传语和短文案里。
+# 单独一句“先看题再作答”很自然；同一段里连用两套以上才提示待复核，避免误伤正常说明。
+SLOGAN_PATTERNS: list[tuple[str, re.Pattern]] = [
+    ("先…再…", re.compile(r"先[^，。；：！？!?\n]{1,8}?[，,]?\s*再[^，。；：！？!?\n]{1,8}")),
+    ("有…才…", re.compile(r"有[^，。；：！？!?\n]{1,8}?才[^，。；：！？!?\n]{1,8}")),
+    ("没…先/就…", re.compile(r"没[^，。；：！？!?\n]{1,8}?[就先便则][^，。；：！？!?\n]{1,8}")),
+    ("越…越…", re.compile(r"越[^，。；：！？!?\n]{1,8}?越[^。；：！？!?\n]{1,8}")),
+    ("要…不要…", re.compile(r"要[^，。；：！？!?\n]{1,8}?[，,]\s*不要?[^，。；：！？!?\n]{1,6}")),
+    ("不…只…", re.compile(r"不[^，。；：！？!?\n]{1,8}?[，,]\s*只[^，。；：！？!?\n]{1,6}")),
+]
+
 SIGNPOST_REGEXES: list[tuple[str, re.Pattern]] = [
     (p, re.compile(p)) for p in [
         r"值得注意的是", r"需要指出的是", r"值得一提的是", r"不可忽视的是", r"更重要的是",
@@ -840,6 +851,36 @@ def build_checks(text: str, meta: dict[str, Any], examples_limit: int, genre: st
                  display=f"{hits_count} 句（{dens}/千字）", examples=gather_examples(hits, examples_limit))
         c["message"] = "出现了“不是……而是……”“与其说……不如说……”一类对比框架。对举本身可以是好修辞，也可以是人物价值观的真冲突或学术辨析，必须看功能。"
         c["advice"] = "逐句问：去掉对比壳后是否少了真信息、真取舍或真区别？只用来撑气势就直陈；真对比、定义、反讽、人物口吻保留。"
+    checks.append(c)
+
+    # C02B 口号对仗：一段里连用两套“先…再…”式顺口溜，尤其针对简介/宣传短文案
+    slogan_hits: list[dict[str, Any]] = []
+    if surface_applicable:
+        for p in check_paras:
+            t = p["text"]
+            matched: list[tuple[int, int, str]] = []
+            for label, pattern in SLOGAN_PATTERNS:
+                for m in pattern.finditer(t):
+                    # 同一段同一位置不重复记；不同句式分别记
+                    if not any(abs(m.start() - s) < max(1, m.end() - m.start()) and label == lb for s, _, lb in matched):
+                        matched.append((m.start(), m.end(), label))
+            if len(matched) >= 2:
+                matched.sort(key=lambda x: x[0])
+                slogan_hits.append({
+                    "line": p["line"],
+                    "text": snippet(t, matched[0][0], matched[-1][1], radius=4),
+                    "patterns": [x[2] for x in matched],
+                })
+    c = blank_check("slogan_cadence", "口号式对仗（待复核）", "yellow")
+    if not surface_applicable:
+        c.update(applicable=False, message="叙事里的顺口句式可能是人物口吻、俗语或反讽，不按口号扣分。")
+    elif slogan_hits:
+        tier = "gray" if g == "academic" else "yellow"
+        c.update(flagged=True, tier=tier, value=len(slogan_hits),
+                 display=f"{len(slogan_hits)} 段共 {sum(len(h['patterns']) for h in slogan_hits)} 套对仗",
+                 examples=gather_examples(slogan_hits, examples_limit))
+        c["message"] = "同一段里连用了两套以上对仗口号（如“先看文体，再动笔；有料才改，没料先补”）。读着顺口，但节奏是凑出来的，信息不一定比一句平常话多。简介、关于页、宣传短文案里最常见。"
+        c["advice"] = "先删掉重复的对照节奏，用一句平常话直接说清“是什么、给谁用、跟别人有什么不同”。保留一个真需要步骤先后的说法可以，不要为了响把话凑成对；引语、俗语、人物口吻保留。"
     checks.append(c)
 
     # C03 路标套话
